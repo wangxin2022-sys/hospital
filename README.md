@@ -13,24 +13,33 @@
 本指南把快速开始展开成可逐步执行的操作说明，适用于本地开发环境。
 整体启动顺序固定为：**MySQL（数据库）→ 后端（Spring Boot，IDEA 直接启动）→ 前端（Vite）**。
 
-> 目录约定：项目根目录同时包含 `hospital/`（后端）和 `hospital-web/`（前端），下文命令均默认在项目根目录执行。文中配置均已按本仓库实际情况填写。
+> 代码包解压后，后端 `hospital/` 与前端 `hospital-web/` 是**两个独立工程**，需要在两个独立的 IDEA 窗口中分别打开；仓库只需 clone 一次。下文命令默认在项目根目录执行，配置均已按本仓库实际情况填写。
 
 ---
 
-### 第 0 步：先确认项目结构
+### 第 0 步：获取代码并确认项目结构
 
-展开项目根目录，应能看到类似结构：
+**先获取代码**（二选一）：
+
+- **下载 ZIP**：浏览器打开仓库 `https://github.com/wangxin2022-sys/hospital`，点右上角绿色 `Code` → `Download ZIP`，下载后解压到本地工作目录；
+- **git clone**：复制仓库 HTTPS 地址，在终端执行：
+
+  ```bash
+  git clone https://github.com/wangxin2022-sys/hospital.git
+  ```
+
+解压（或 clone）后得到的**最外层文件夹就是仓库根目录**，里面是三个条目：数据库脚本 `init.sql`、后端 `hospital/`、前端 `hospital-web/`：
 
 ```
-hospital/                              # 仓库根目录
+hospital/                              # 仓库根目录（clone 下来的文件夹）
 ├── init.sql                           # 数据库脚本：建表 + 初始数据（含演示账号）
-├── hospital/                          # 后端：Spring Boot 3.2 + MyBatis-Plus + MySQL
+├── hospital/                          # 后端工程：Spring Boot 3.2 + MyBatis-Plus + MySQL
 │   └── src/main/resources/
 │       └── application.yml            # 数据库连接等配置
-└── hospital-web/                      # 前端：Vue 3 + Vite 5 + Element Plus
+└── hospital-web/                      # 前端工程：Vue 3 + Vite 5 + Element Plus
 ```
 
-提前确认根目录的 `init.sql` 以及前后端项目都在，再开始下面的步骤。数据库脚本统一放在仓库根目录，库表结构和演示数据都在同一个脚本里。
+> 注意：`hospital/` 和 `hospital-web/` 只是并排放在同一个文件夹里的**两个独立工程**，不是一个工程。用 IDEA 打开时请分别选这两个子目录，不要打开最外层根目录（详见第 2 步）。数据库脚本统一放在仓库根目录，库表结构和演示数据都在同一个脚本里。
 
 ---
 
@@ -103,11 +112,16 @@ hospital/                              # 仓库根目录
 2. 勾选 **Enable annotation processing**。
 3. 点击 `Apply` / `OK` 保存。
 
-#### 2.3 打开后端项目并确认 JDK
+#### 2.3 在两个独立窗口分别打开前后端
 
-1. `File` → `Open`，选择项目中的 `hospital` 目录，按提示"作为 Maven 项目打开"（Trust Project）。
-2. `File` → `Project Structure` → `Project`：把 `SDK` 设为 JDK 21，`Language level` 设为 21 对应级别。
-3. 等待右下角 Maven 依赖下载完成（首次可能较慢）；若依赖下载失败，检查网络或给 Maven 配置国内镜像源。
+后端和前端是**两个独立工程**，请分别用两个 IDEA 窗口打开（不要打开最外层仓库根目录，否则两个工程会挤在一个项目树里）：
+
+1. **窗口一（后端）**：`File` → `Open`，选择仓库里的 `hospital` 子目录，按提示"作为 Maven 项目打开"（Trust Project）；
+2. **窗口二（前端）**：`File` → `New Window` 新开一个窗口，再 `File` → `Open` 选择 `hospital-web` 子目录。
+3. 后端窗口里 `File` → `Project Structure` → `Project`：把 `SDK` 设为 JDK 21，`Language level` 设为 21 对应级别。
+4. 等待后端窗口右下角 Maven 依赖下载完成（首次可能较慢）；若依赖下载失败，检查网络或给 Maven 配置国内镜像源。前端依赖在第 4.3 步用 `npm install` 安装。
+
+> 代码只需 clone 一次：两个窗口打开的是同一份代码下的两个子目录，不需要两个仓库地址。
 
 ---
 
