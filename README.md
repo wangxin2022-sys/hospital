@@ -22,16 +22,15 @@
 展开项目根目录，应能看到类似结构：
 
 ```
-hospital-system/
-├── hospital/                          # 后端：Spring Boot 3 + MyBatis-Plus + MySQL
-│   ├── sql/
-│   │   └── init.sql                   # 数据库脚本：建表 + 初始数据（含演示账号）
+hospital/                              # 仓库根目录
+├── init.sql                           # 数据库脚本：建表 + 初始数据（含演示账号）
+├── hospital/                          # 后端：Spring Boot 3.2 + MyBatis-Plus + MySQL
 │   └── src/main/resources/
 │       └── application.yml            # 数据库连接等配置
 └── hospital-web/                      # 前端：Vue 3 + Vite 5 + Element Plus
 ```
 
-提前确认 `hospital/sql/init.sql` 以及前后端项目都在，再开始下面的步骤。数据库脚本位于后端项目的 `sql/` 目录下，库表结构和演示数据都在同一个脚本里。
+提前确认根目录的 `init.sql` 以及前后端项目都在，再开始下面的步骤。数据库脚本统一放在仓库根目录，库表结构和演示数据都在同一个脚本里。
 
 ---
 
@@ -53,7 +52,7 @@ hospital-system/
 
    两处输出都应包含 `21`，例如 `java version "21.0.x"`。
 
-> 补充：第 4 步要用到 `mvn` 命令。如果电脑未单独安装 Maven，需要安装 Maven 3.8+ 并同样把 `bin` 目录加入 `Path`（IDEA 自带的 Maven 不带命令行 `mvn`）。验证：`mvn -v`。
+> 补充说明：本指南后端用 IDEA 直接启动，不需要命令行 `mvn`，用 IDEA 自带的 Maven 即可。排查问题时若看到需要 `mvn` 命令，可安装 Maven 3.8+ 并把 `bin` 目录加入 `Path`（IDEA 自带的 Maven 不带命令行 `mvn`）。
 
 #### 1.2 安装 Node.js 18+
 
@@ -77,8 +76,8 @@ hospital-system/
 
 1. 安装 MySQL 8.0（Windows 可用 MySQL Installer，选择 Server only 即可），安装过程中会设置 **root 密码**，务必记牢。
 2. 确认 MySQL 服务已启动：
-   - Windows：按 `Win + R` 输入 `services.msc`，找到 `MySQL80` 服务，状态为"正在运行"；若未运行，右键 → 启动；
-   - 或管理员终端执行 `net start MySQL80`。
+   - Windows：按 `Win + R` 输入 `services.msc`，找到你的 MySQL 服务（用 MySQL Installer 装的通常叫 `MySQL80`，独立安装的可能叫 `MySQL` 或自定义名），状态为"正在运行"；若未运行，右键 → 启动；
+   - 或管理员终端执行 `net start 服务名`。
 3. 验证能登录：
 
    ```bash
@@ -116,7 +115,7 @@ hospital-system/
 
 #### 3.1 关于数据库脚本
 
-脚本在 **`hospital/sql/init.sql`**，已自带 `CREATE DATABASE IF NOT EXISTS hospital` 和 `USE hospital`，**无需手动建库**。里面包含用户、科室、医生、预约、就诊记录、药品、处方、公告共 8 张表，以及全部初始数据（含演示账号），一个脚本搞定，**不需要额外的 `sample_data.sql`**。
+脚本在**仓库根目录的 `init.sql`**，已自带 `CREATE DATABASE IF NOT EXISTS hospital` 和 `USE hospital`，**无需手动建库**。里面包含用户、科室、医生、预约、就诊记录、药品、处方、公告共 8 张表，以及全部初始数据（含演示账号），一个脚本搞定，**不需要额外的 `sample_data.sql`**。
 
 字符集为 `utf8mb4`，排序规则 `utf8mb4_general_ci`。库名固定为 `hospital`，需与 `application.yml` 中保持一致。
 
@@ -125,7 +124,7 @@ hospital-system/
 在项目根目录打开终端，执行：
 
 ```bash
-mysql -uroot -p < hospital/sql/init.sql
+mysql -uroot -p < init.sql
 ```
 
 执行时输入 MySQL root 密码。因为脚本里已经 `USE hospital`，命令中不必再指定库名。导入后可用 `SHOW DATABASES;` 和 `USE hospital; SHOW TABLES;` 确认 8 张表已生成。
@@ -134,7 +133,7 @@ mysql -uroot -p < hospital/sql/init.sql
 
 1. IDEA 右侧边栏打开 `Database` 面板 → `+` → `Data Source` → `MySQL`。
 2. 填写 Host `localhost`、Port `3306`、User `root`、Password（你的 MySQL 密码），点击 `Test Connection`；首次若提示缺少驱动，按提示下载即可。
-3. 右键数据源 → `Open Console` 打开查询控制台，把 `hospital/sql/init.sql` 的内容全部复制进去执行（脚本自带建库和 `USE`，不用先手动建库）。
+3. 右键数据源 → `Open Console` 打开查询控制台，把根目录 `init.sql` 的内容全部复制进去执行（脚本自带建库和 `USE`，不用先手动建库）。
 4. 刷新数据库节点，确认 `hospital` 库下 8 张表已生成。
 
 > 注意：IDEA 的 Database 面板只是**客户端**，它不能代替运行中的 MySQL 服务。后端 Java 程序是通过 `application.yml` 独立连接数据库的，所以即使 IDEA 里已经连上了，MySQL 服务也必须保持运行，否则后端启动会失败。Windows 上 MySQL 安装后一般注册为系统服务并设为自动启动，通常开机即运行，无需每次手动敲命令启动。
@@ -150,19 +149,29 @@ SHOW TABLES;
 
 #### 3.3 修改后端数据库连接配置
 
-打开 `hospital/src/main/resources/application.yml`，找到 `spring.datasource` 部分，按实际情况修改三处：
+打开 `hospital/src/main/resources/application.yml`，仓库里的配置已按默认环境填好，一般只需按实际情况改`password`：
 
 ```yaml
+server:
+  port: 8080
+  servlet:
+    context-path: /api        # 后端所有接口都带 /api 前缀，别删
+
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/hospital?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/hospital?useSSL=false&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
-    password: 你的MySQL密码
+    password: 123456          # 改成你自己安装 MySQL 时设置的 root 密码
 ```
 
-- `url`：确认端口（默认 `3306`）和库名（`hospital` 换成你创建的库名）；
+按实际情况核对三处：
+
+- `url`：确认端口（默认 `3306`）和库名（`hospital`）；
 - `username`：MySQL 用户名，默认 `root`；
-- `password`：换成你自己设置的 MySQL 密码。
+- `password`：**默认是 `123456`，如果你装 MySQL 时设的 root 密码不是这个，必须改成你自己的**，否则后端启动时报数据库连接失败。
+
+> 注意 `context-path: /api` 不要删：后端所有接口都带 `/api` 前缀，前端请求也靠它转发（见第 4.3 步）。单独在浏览器访问 `http://localhost:8080` 会 404 是正常的，接口地址形如 `http://localhost:8080/api/auth/login`。
 
 保存文件。注意 YML 缩进必须使用空格，不要用 Tab。
 
@@ -178,10 +187,10 @@ spring:
 
 不用打包 JAR，直接在 IDEA 里运行 Spring Boot 启动类即可：
 
-1. 在第 2 步打开的 `hospital` 项目中，展开 `src/main/java`，找到带 `@SpringBootApplication` 注解的启动类（通常名为 `HospitalApplication.java` 或类似的 `XxxApplication.java`）。
-2. 右键该启动类 → `Run 'XxxApplication.main()'`（或点击类左侧的绿色三角 ▶）。
-3. 等待 IDEA 控制台输出，出现类似 `Started XxxApplication in x.xx seconds` 的日志，即启动成功。
-4. 后端端口以 `application.yml` 为准（常见为 `8080`），日志中一般会打印监听端口。
+1. 在第 2 步打开的 `hospital` 项目中，展开 `src/main/java/org/example/hospital`，找到启动类 `HospitalApplication.java`（带 `@SpringBootApplication` 和 `@MapperScan` 注解）。
+2. 右键该启动类 → `Run 'HospitalApplication.main()'`（或点击类左侧的绿色三角 ▶）。
+3. 等待 IDEA 控制台输出，出现类似 `Started HospitalApplication in x.xx seconds` 的日志，即启动成功。
+4. 后端端口为 `8080`（见 `application.yml`），且所有接口带 `/api` 前缀，例如 `http://localhost:8080/api/auth/login`。
 5. 启动后**保持 IDEA 的运行窗口不要关闭**（不要点停止按钮 ■）。
 
 > 首次启动 IDEA 会自动下载依赖并编译，可能较慢；如果报 Lombok 相关错误，回到第 2.2 步检查注解处理是否开启。
@@ -234,11 +243,12 @@ npm run dev
 | 现象 | 处理办法 |
 |------|----------|
 | `java -version` 不是 21 | 检查 `JAVA_HOME` 是否指向 JDK 21，`Path` 中是否还有其他 JDK 路径排在前面 |
-| IDEA 报 Lombok 相关编译错误（找不到 getter/setter、Builder 等） | 确认插件已装、注解处理已勾选，然后 `mvn clean package` 重新构建 |
+| IDEA 报 Lombok 相关编译错误（找不到 getter/setter、Builder 等） | 确认插件已装、注解处理已勾选，然后 `Build` → `Rebuild Project` 重新构建 |
 | 后端启动报数据库连接失败 | 检查 MySQL 服务状态、`application.yml` 的库名/用户名/密码/端口，以及数据库是否已导入 |
-| 后端端口被占用 | 修改 `application.yml` 中的 `server.port`，或关闭占用端口的程序 |
+| 后端端口被占用 | 修改 `application.yml` 中的 `server.port`，同时把 `hospital-web/vite.config.js` 里 proxy 的 target 端口改成一致 |
+| 浏览器直接访问 `http://localhost:8080` 显示 404 | 正常现象：后端设了 `context-path: /api`，接口地址要带前缀，如 `/api/auth/login`；页面请访问前端的 `http://localhost:5173` |
 | 前端页面空白或接口 404 / 500 | 确认后端已成功启动；检查 `hospital-web` 中代理配置（如 `vite.config.*` 的 proxy 目标端口）与后端端口一致；查看浏览器控制台报错 |
-| 用 `admin / 123456` 登录失败 | 确认已导入 `hospital/sql/init.sql`，演示账号来自脚本里的初始数据 |
+| 用 `admin / 123456` 登录失败 | 确认已导入根目录 `init.sql`，演示账号来自脚本里的初始数据 |
 | `npm install` 卡住或失败 | 换 npm 镜像源后重试，或删除 `node_modules` 与 lock 文件后重新安装 |
 | IDEA 里能连上数据库，后端却报连不上 | IDEA 的 Database 工具与后端是两条独立连接；后端只认 `application.yml` 的配置，且 MySQL 服务必须一直运行 |
 
@@ -246,4 +256,4 @@ npm run dev
 
 - 后端：在 IDEA 运行窗口点击停止按钮（■）；
 - 前端：在对应终端按 `Ctrl + C` 停止；
-- MySQL：可保持运行，或在服务管理中停止 `MySQL80` 服务。
+- MySQL：可保持运行，或在服务管理中停止你的 MySQL 服务。
