@@ -19,7 +19,7 @@
 
 ### 第 0 步：获取代码并确认项目结构
 
-**先获取代码**（二选一）：
+**先获取代码**（二选一，建议下载zip）：
 
 - **下载 ZIP**：浏览器打开仓库 `https://github.com/wangxin2022-sys/hospital`，点右上角绿色 `Code` → `Download ZIP`，下载后解压到本地工作目录；
 - **git clone**：复制仓库 HTTPS 地址，在终端执行：
