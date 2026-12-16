@@ -1,0 +1,31 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: hospital
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 本地独立 MySQL（D:\VS\mysql），不依赖公司数据库
+    url: jdbc:mysql://localhost:3306/hospital?useSSL=false&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl   # 开发期打印SQL，上线可注释
+  global-config:
+    db-config:
+      logic-delete-field: isDeleted    # 实体类字段 isDeleted 对应 is_deleted，加 @TableLogic
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+logging:
+  level:
+    org.example.hospital: debug
